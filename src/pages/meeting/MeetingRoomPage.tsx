@@ -301,13 +301,21 @@ export default function MeetingRoomPage() {
                           借用
                         </button>
                       ) : (
-                        <button
-                          onClick={() => returnAsset(asset.id)}
-                          className="inline-flex items-center gap-1 rounded-md bg-gray-50 px-2.5 py-1 text-xs font-medium text-gray-600 hover:bg-gray-100 transition-colors"
-                        >
-                          <ArrowRightLeft className="h-3 w-3" />
-                          归还
-                        </button>
+                        (() => {
+                          const isBorrower = currentUser && asset.borrower === currentUser.name;
+                          const isAdmin = currentUser?.role === 'admin';
+                          return isBorrower || isAdmin ? (
+                            <button
+                              onClick={() => returnAsset(asset.id)}
+                              className="inline-flex items-center gap-1 rounded-md bg-gray-50 px-2.5 py-1 text-xs font-medium text-gray-600 hover:bg-gray-100 transition-colors"
+                            >
+                              <ArrowRightLeft className="h-3 w-3" />
+                              归还
+                            </button>
+                          ) : (
+                            <span className="text-xs text-gray-400">—</span>
+                          );
+                        })()
                       )}
                     </td>
                   </tr>

@@ -131,7 +131,7 @@ export default function Profile() {
   const [sortOrder, setSortOrder] = useState<'desc' | 'asc'>('desc');
 
   const employee = useMemo(
-    () => (currentUser ? employees.find((e) => e.id === currentUser.id) : undefined),
+    () => (currentUser ? employees.find((e) => e.employeeId === currentUser.employeeId) : undefined),
     [currentUser, employees]
   );
 

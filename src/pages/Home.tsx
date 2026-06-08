@@ -18,14 +18,14 @@ import { useAuthStore, useAnnouncementStore, useTodoStore } from '@/stores';
 import type { Announcement } from '@/types';
 
 const QUICK_ACTIONS = [
-  { icon: Plane, label: '出差申请', path: '/business-trip/apply', gradient: 'from-blue-500 to-blue-600' },
-  { icon: CalendarOff, label: '请假申请', path: '/leave/apply', gradient: 'from-blue-400 to-blue-500' },
-  { icon: Clock, label: '加班申请', path: '/overtime/apply', gradient: 'from-indigo-500 to-indigo-600' },
-  { icon: Building2, label: '会议室预约', path: '/meeting-room', gradient: 'from-blue-500 to-cyan-500' },
+  { icon: Plane, label: '出差申请', path: '/business-trip/new', gradient: 'from-blue-500 to-blue-600' },
+  { icon: CalendarOff, label: '请假申请', path: '/leave/new', gradient: 'from-blue-400 to-blue-500' },
+  { icon: Clock, label: '加班申请', path: '/leave/new', gradient: 'from-indigo-500 to-indigo-600' },
+  { icon: Building2, label: '会议室预约', path: '/meeting-rooms', gradient: 'from-blue-500 to-cyan-500' },
   { icon: Users, label: '社保申请', path: '/social-insurance/apply', gradient: 'from-cyan-500 to-blue-500' },
-  { icon: BookOpen, label: '知识库', path: '/knowledge', gradient: 'from-blue-600 to-indigo-600' },
-  { icon: ClipboardList, label: '花名册', path: '/employee/roster', gradient: 'from-indigo-400 to-blue-500' },
-  { icon: Bell, label: '待办中心', path: '/todo', gradient: 'from-blue-500 to-blue-700' },
+  { icon: BookOpen, label: '知识库', path: '/knowledge-base', gradient: 'from-blue-600 to-indigo-600' },
+  { icon: ClipboardList, label: '花名册', path: '/roster', gradient: 'from-indigo-400 to-blue-500' },
+  { icon: Bell, label: '待办中心', path: '/todo-center', gradient: 'from-blue-500 to-blue-700' },
 ] as const;
 
 const TYPE_LABELS: Record<Announcement['type'], string> = {
@@ -140,7 +140,7 @@ export default function Home() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div
             className="bg-white rounded-lg p-4 border border-gray-100 hover:shadow-md transition-shadow cursor-pointer"
-            onClick={() => navigate('/todo?type=businessTrip')}
+            onClick={() => navigate('/todo-center?type=businessTrip')}
           >
             <div className="flex items-center justify-between">
               <span className="text-gray-600">出差审批</span>
@@ -154,7 +154,7 @@ export default function Home() {
           </div>
           <div
             className="bg-white rounded-lg p-4 border border-gray-100 hover:shadow-md transition-shadow cursor-pointer"
-            onClick={() => navigate('/todo?type=leave')}
+            onClick={() => navigate('/todo-center?type=leave')}
           >
             <div className="flex items-center justify-between">
               <span className="text-gray-600">请假审批</span>
@@ -168,7 +168,7 @@ export default function Home() {
           </div>
           <div
             className="bg-white rounded-lg p-4 border border-gray-100 hover:shadow-md transition-shadow cursor-pointer"
-            onClick={() => navigate('/todo?type=socialInsurance')}
+            onClick={() => navigate('/todo-center?type=socialInsurance')}
           >
             <div className="flex items-center justify-between">
               <span className="text-gray-600">社保审批</span>

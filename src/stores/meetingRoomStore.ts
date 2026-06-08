@@ -51,7 +51,7 @@ export const useMeetingRoomStore = create<MeetingRoomState>()((set, get) => ({
     set((state) => ({
       assets: state.assets.map((asset) =>
         asset.id === assetId
-          ? { ...asset, status: 'available' as const, returnDate: new Date().toISOString() }
+          ? { ...asset, status: 'available' as const, borrower: undefined, borrowDate: undefined, returnDate: new Date().toISOString() }
           : asset
       ),
     }));

@@ -59,9 +59,10 @@ function Breadcrumbs() {
 
 interface HeaderProps {
   onMobileMenuToggle: () => void;
+  onNotificationClick: () => void;
 }
 
-export default function Header({ onMobileMenuToggle }: HeaderProps) {
+export default function Header({ onMobileMenuToggle, onNotificationClick }: HeaderProps) {
   const { currentUser, logout } = useAuthStore();
   const { getUnread } = useNotificationStore();
   const navigate = useNavigate();
@@ -98,7 +99,10 @@ export default function Header({ onMobileMenuToggle }: HeaderProps) {
       </div>
 
       <div className="flex items-center gap-2">
-        <button className="relative rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition-colors">
+        <button
+          onClick={onNotificationClick}
+          className="relative rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-700 transition-colors"
+        >
           <Bell className="h-5 w-5" />
           {unreadCount > 0 && (
             <span className="absolute right-1 top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white">
