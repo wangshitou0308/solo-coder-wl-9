@@ -4,6 +4,7 @@ import { Plus, Plane, MapPin, Calendar, DollarSign } from 'lucide-react';
 import { format } from 'date-fns';
 import { useBusinessTripStore, useAuthStore } from '@/stores';
 import type { BusinessTrip } from '@/types';
+import EmptyState from '@/components/ui/EmptyState';
 
 const STATUS_LABELS: Record<BusinessTrip['status'], string> = {
   pending: '待审批',
@@ -125,7 +126,10 @@ export default function BusinessTripList() {
           </div>
         ))}
         {filtered.length === 0 && (
-          <p className="text-center text-gray-400 py-10">暂无出差记录</p>
+          <EmptyState
+            title="暂无出差记录"
+            description="您还没有提交过出差申请"
+          />
         )}
       </div>
     </div>

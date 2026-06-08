@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft, MapPin, Plane, Calendar, DollarSign, CheckCircle2,
-  XCircle, Share2, Clock, User as UserIcon, Plus, Trash2,
+  XCircle, Share2, Clock, User as UserIcon, Plus, Trash2, AlertTriangle,
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { useBusinessTripStore, useAuthStore } from '@/stores';
@@ -123,6 +123,11 @@ export default function BusinessTripDetail() {
           <span className={`px-2.5 py-1 rounded text-xs font-medium ${STATUS_COLORS[trip.status]}`}>
             {STATUS_LABELS[trip.status]}
           </span>
+          {isSettled && trip.settlement && trip.settlement.totalActual > trip.totalEstimated && (
+            <span className="px-2.5 py-1 rounded text-xs font-medium bg-red-100 text-red-700 flex items-center gap-1">
+              <AlertTriangle className="w-3 h-3" />超预算
+            </span>
+          )}
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-gray-600">
           <span className="flex items-center gap-2"><MapPin className="w-4 h-4 text-gray-400" />目的地：{trip.destination}</span>
@@ -292,6 +297,16 @@ export default function BusinessTripDetail() {
                   {trip.settlement.totalActual - trip.totalEstimated > 0 ? '+' : ''}{(trip.settlement.totalActual - trip.totalEstimated).toLocaleString()}
                 </td>
               </tr>
+              {trip.settlement.totalActual > trip.totalEstimated && (
+                <tr className="bg-red-50">
+                  <td className="px-4 py-2 text-red-700 font-semibold" colSpan={4}>
+                    <span className="flex items-center gap-1">
+                      <AlertTriangle className="w-4 h-4" />
+                      超预算 ¥{(trip.settlement.totalActual - trip.totalEstimated).toLocaleString()}
+                    </span>
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
           <p className="text-xs text-gray-400 mt-2">销差提交时间：{format(new Date(trip.settlement.submittedAt), 'yyyy-MM-dd HH:mm')}</p>

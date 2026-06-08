@@ -14,6 +14,7 @@ import { useLeaveStore, useAuthStore } from '@/stores';
 import { LEAVE_TYPE_LABELS } from '@/types';
 import type { LeaveApplication } from '@/types';
 import { cn } from '@/lib/utils';
+import EmptyState from '@/components/ui/EmptyState';
 
 const ANNUAL_LEAVE_TOTAL = 10;
 
@@ -59,11 +60,11 @@ export default function LeaveList() {
     : [];
 
   const pendingApproval = currentUser
-    ? applications.filter((a) =>
-        a.approvalChain.some(
-          (n) => n.userId === currentUser.id && n.status === 'pending'
-        )
-      )
+    ? applications.filter((a) => {
+        if (a.status !== 'pending') return false;
+        const firstPending = a.approvalChain.find((n) => n.status === 'pending');
+        return firstPending?.userId === currentUser.id;
+      })
     : [];
 
   const filteredList = (() => {
@@ -169,9 +170,10 @@ export default function LeaveList() {
 
         <div className="space-y-3">
           {filteredList.length === 0 && (
-            <div className="py-16 text-center text-gray-400">
-              暂无申请记录
-            </div>
+            <EmptyState
+              title="暂无申请记录"
+              description="您还没有提交过请假或加班申请"
+            />
           )}
           {filteredList.map((app) => (
             <LeaveCard

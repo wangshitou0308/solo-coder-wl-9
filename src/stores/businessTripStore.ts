@@ -1,8 +1,10 @@
 import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
 import type { BusinessTrip, ApprovalNode, SettlementReport } from '@/types';
 import { businessTrips } from '@/mock/businessTrips';
 import { useAuthStore } from './authStore';
 import { useEmployeeStore } from './employeeStore';
+import { useNotificationStore } from './notificationStore';
 
 interface BusinessTripState {
   trips: BusinessTrip[];
@@ -82,76 +84,116 @@ function advanceApprovalChain(
   return { chain: updated, allApproved };
 }
 
-export const useBusinessTripStore = create<BusinessTripState>()((set, get) => ({
-  trips: businessTrips,
-  addTrip: (trip) => {
-    const chain = buildApprovalChain(trip.applicantId, trip.totalEstimated);
-    set((state) => ({
-      trips: [...state.trips, { ...trip, approvalChain: chain }],
-    }));
-  },
-  approveTrip: (tripId, comment) => {
-    const currentUser = useAuthStore.getState().currentUser;
-    if (!currentUser) return;
+export const useBusinessTripStore = create<BusinessTripState>()(
+  persist(
+    (set, get) => ({
+      trips: businessTrips,
+      addTrip: (trip) => {
+        const chain = buildApprovalChain(trip.applicantId, trip.totalEstimated);
+        set((state) => ({
+          trips: [...state.trips, { ...trip, approvalChain: chain }],
+        }));
+      },
+      approveTrip: (tripId, comment) => {
+        const currentUser = useAuthStore.getState().currentUser;
+        if (!currentUser) return;
 
-    set((state) => ({
-      trips: state.trips.map((trip) => {
-        if (trip.id !== tripId) return trip;
-        const { chain, allApproved } = advanceApprovalChain(
-          trip.approvalChain,
-          currentUser.id,
-          'approved',
-          comment
-        );
-        return {
+        set((state) => ({
+          trips: state.trips.map((trip) => {
+            if (trip.id !== tripId) return trip;
+            const { chain, allApproved } = advanceApprovalChain(
+              trip.approvalChain,
+              currentUser.id,
+              'approved',
+              comment
+            );
+            return {
           ...trip,
           approvalChain: chain,
           status: allApproved ? 'approved' : trip.status,
         };
       }),
     }));
-  },
-  rejectTrip: (tripId, comment) => {
-    const currentUser = useAuthStore.getState().currentUser;
-    if (!currentUser) return;
 
-    set((state) => ({
-      trips: state.trips.map((trip) => {
-        if (trip.id !== tripId) return trip;
-        const { chain } = advanceApprovalChain(
-          trip.approvalChain,
-          currentUser.id,
-          'rejected',
-          comment
+    const updatedTrip = get().trips.find(t => t.id === tripId);
+    if (updatedTrip && updatedTrip.status === 'approved') {
+      useNotificationStore.getState().notify(
+        updatedTrip.applicantId,
+        '出差申请已通过',
+        `您的出差申请（${updatedTrip.destination}）已通过审批`,
+        'approval',
+        `/business-trip/${tripId}`
+      );
+    } else if (updatedTrip) {
+      const nextPending = updatedTrip.approvalChain.find(n => n.status === 'pending');
+      if (nextPending) {
+        useNotificationStore.getState().notify(
+          nextPending.userId,
+          '待审批：出差申请',
+          `${updatedTrip.applicantName}的出差申请（${updatedTrip.destination}）待您审批`,
+          'approval',
+          `/business-trip/${tripId}`
         );
-        return { ...trip, approvalChain: chain, status: 'rejected' };
+      }
+    }
+  },
+      rejectTrip: (tripId, comment) => {
+        const currentUser = useAuthStore.getState().currentUser;
+        if (!currentUser) return;
+
+        set((state) => ({
+          trips: state.trips.map((trip) => {
+            if (trip.id !== tripId) return trip;
+            const { chain } = advanceApprovalChain(
+              trip.approvalChain,
+              currentUser.id,
+              'rejected',
+              comment
+            );
+            return { ...trip, approvalChain: chain, status: 'rejected' };
       }),
     }));
-  },
-  forwardTrip: (tripId, comment) => {
-    const currentUser = useAuthStore.getState().currentUser;
-    if (!currentUser) return;
 
-    set((state) => ({
-      trips: state.trips.map((trip) => {
-        if (trip.id !== tripId) return trip;
-        const { chain } = advanceApprovalChain(
-          trip.approvalChain,
-          currentUser.id,
-          'forwarded',
-          comment
-        );
-        return { ...trip, approvalChain: chain };
-      }),
-    }));
+    const updatedTrip = get().trips.find(t => t.id === tripId);
+    if (updatedTrip) {
+      useNotificationStore.getState().notify(
+        updatedTrip.applicantId,
+        '出差申请已驳回',
+        `您的出差申请（${updatedTrip.destination}）已被驳回`,
+        'approval',
+        `/business-trip/${tripId}`
+      );
+    }
   },
-  submitSettlement: (tripId, settlement) => {
-    set((state) => ({
-      trips: state.trips.map((trip) =>
-        trip.id === tripId
-          ? { ...trip, settlement, status: 'settled' as const }
-          : trip
-      ),
-    }));
-  },
-}));
+      forwardTrip: (tripId, comment) => {
+        const currentUser = useAuthStore.getState().currentUser;
+        if (!currentUser) return;
+
+        set((state) => ({
+          trips: state.trips.map((trip) => {
+            if (trip.id !== tripId) return trip;
+            const { chain } = advanceApprovalChain(
+              trip.approvalChain,
+              currentUser.id,
+              'forwarded',
+              comment
+            );
+            return { ...trip, approvalChain: chain };
+          }),
+        }));
+      },
+      submitSettlement: (tripId, settlement) => {
+        set((state) => ({
+          trips: state.trips.map((trip) =>
+            trip.id === tripId
+              ? { ...trip, settlement, status: 'settled' as const }
+              : trip
+          ),
+        }));
+      },
+    }),
+    {
+      name: 'business-trip-storage',
+    }
+  )
+);

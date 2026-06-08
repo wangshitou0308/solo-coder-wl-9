@@ -11,10 +11,14 @@ import {
   FolderOpen,
   Folder,
   X,
+  Plus,
+  Pencil,
+  Trash2,
 } from 'lucide-react';
-import { useKnowledgeStore } from '@/stores';
+import { useKnowledgeStore, useAuthStore } from '@/stores';
 import type { KnowledgeItem } from '@/types';
 import { cn } from '@/lib/utils';
+import EmptyState from '@/components/ui/EmptyState';
 
 interface CategoryNode {
   label: string;
@@ -60,6 +64,10 @@ const CATEGORY_TREE: CategoryNode[] = [
   },
 ];
 
+const ALL_CATEGORIES = CATEGORY_TREE.flatMap((n) =>
+  n.children ? n.children.map((c) => c.key) : [n.key]
+);
+
 const TYPE_ICON: Record<KnowledgeItem['type'], React.ReactNode> = {
   document: <FileText className="h-4 w-4 text-blue-500" />,
   manual: <BookOpen className="h-4 w-4 text-green-500" />,
@@ -72,8 +80,30 @@ const TYPE_LABEL: Record<KnowledgeItem['type'], string> = {
   video: '视频',
 };
 
+const TYPE_OPTIONS: { value: KnowledgeItem['type']; label: string }[] = [
+  { value: 'document', label: '文档' },
+  { value: 'manual', label: '手册' },
+  { value: 'video', label: '视频' },
+];
+
+interface KnowledgeForm {
+  title: string;
+  category: string;
+  content: string;
+  type: KnowledgeItem['type'];
+}
+
+const EMPTY_FORM: KnowledgeForm = {
+  title: '',
+  category: '',
+  content: '',
+  type: 'document',
+};
+
 export default function KnowledgeBase() {
-  const { items, searchItems, getByCategory } = useKnowledgeStore();
+  const { items, searchItems, getByCategory, addKnowledgeItem, updateKnowledgeItem, deleteKnowledgeItem } = useKnowledgeStore();
+  const hasPermission = useAuthStore((s) => s.hasPermission);
+
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedNodes, setExpandedNodes] = useState<Set<string>>(
@@ -81,6 +111,13 @@ export default function KnowledgeBase() {
   );
   const [expandedDoc, setExpandedDoc] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const [showModal, setShowModal] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [form, setForm] = useState<KnowledgeForm>(EMPTY_FORM);
+  const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
+
+  const canManage = hasPermission('manage_knowledge_base');
 
   const displayedItems = useMemo(() => {
     if (searchQuery.trim()) {
@@ -108,10 +145,66 @@ export default function KnowledgeBase() {
     setMobileMenuOpen(false);
   };
 
+  const openAddModal = () => {
+    setEditingId(null);
+    setForm({ ...EMPTY_FORM, category: selectedCategory ?? '' });
+    setShowModal(true);
+  };
+
+  const openEditModal = (item: KnowledgeItem) => {
+    setEditingId(item.id);
+    setForm({
+      title: item.title,
+      category: item.category,
+      content: item.content,
+      type: item.type,
+    });
+    setShowModal(true);
+  };
+
+  const handleSubmit = () => {
+    if (!form.title.trim() || !form.category || !form.content.trim()) return;
+    if (editingId) {
+      updateKnowledgeItem(editingId, {
+        ...form,
+        updatedAt: new Date().toISOString(),
+      });
+    } else {
+      addKnowledgeItem({
+        id: `kb_${Date.now()}`,
+        ...form,
+        updatedAt: new Date().toISOString(),
+      });
+    }
+    setShowModal(false);
+    setForm(EMPTY_FORM);
+    setEditingId(null);
+  };
+
+  const handleDelete = (id: string) => {
+    deleteKnowledgeItem(id);
+    setDeleteConfirmId(null);
+  };
+
+  const updateFormField = <K extends keyof KnowledgeForm>(field: K, value: KnowledgeForm[K]) => {
+    setForm((prev) => ({ ...prev, [field]: value }));
+  };
+
   return (
     <div className="min-h-screen bg-gray-50 p-4 sm:p-6 lg:p-8">
       <div className="mx-auto max-w-7xl">
-        <h1 className="mb-6 text-2xl font-bold text-gray-900">知识库</h1>
+        <div className="flex items-center justify-between mb-6">
+          <h1 className="text-2xl font-bold text-gray-900">知识库</h1>
+          {canManage && (
+            <button
+              onClick={openAddModal}
+              className="flex items-center gap-1.5 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors text-sm font-medium"
+            >
+              <Plus className="w-4 h-4" />
+              新增
+            </button>
+          )}
+        </div>
 
         <div className="mb-4 lg:hidden">
           <button
@@ -198,9 +291,10 @@ export default function KnowledgeBase() {
 
             <div className="space-y-2">
               {displayedItems.length === 0 && (
-                <div className="py-16 text-center text-gray-400">
-                  未找到相关文档
-                </div>
+                <EmptyState
+                  title="未找到相关文档"
+                  description="尝试更换关键词或分类筛选"
+                />
               )}
               {displayedItems.map((item) => (
                 <div
@@ -237,6 +331,24 @@ export default function KnowledgeBase() {
                         </span>
                       </div>
                     </div>
+                    {canManage && (
+                      <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                        <button
+                          onClick={() => openEditModal(item)}
+                          className="p-1 text-blue-600 hover:bg-blue-50 rounded"
+                          title="编辑"
+                        >
+                          <Pencil className="w-4 h-4" />
+                        </button>
+                        <button
+                          onClick={() => setDeleteConfirmId(item.id)}
+                          className="p-1 text-red-500 hover:bg-red-50 rounded"
+                          title="删除"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    )}
                     <ChevronRight
                       className={cn(
                         'h-4 w-4 text-gray-300 transition-transform',
@@ -257,6 +369,95 @@ export default function KnowledgeBase() {
           </div>
         </div>
       </div>
+
+      {showModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center">
+          <div className="absolute inset-0 bg-black/40" onClick={() => setShowModal(false)} />
+          <div className="relative bg-white rounded-2xl shadow-xl w-full max-w-lg mx-4 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between p-5 border-b border-gray-100">
+              <h2 className="text-lg font-semibold text-gray-800">{editingId ? '编辑知识条目' : '新增知识条目'}</h2>
+              <button className="p-1 text-gray-400 hover:text-gray-600" onClick={() => setShowModal(false)}>
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="p-5 space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">标题</label>
+                <input
+                  type="text"
+                  value={form.title}
+                  onChange={(e) => updateFormField('title', e.target.value)}
+                  className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  placeholder="请输入标题"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">分类</label>
+                <select
+                  value={form.category}
+                  onChange={(e) => updateFormField('category', e.target.value)}
+                  className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                >
+                  <option value="">请选择分类</option>
+                  {ALL_CATEGORIES.map((c) => (
+                    <option key={c} value={c}>{c}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">类型</label>
+                <select
+                  value={form.type}
+                  onChange={(e) => updateFormField('type', e.target.value as KnowledgeItem['type'])}
+                  className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+                >
+                  {TYPE_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>{opt.label}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">内容</label>
+                <textarea
+                  value={form.content}
+                  onChange={(e) => updateFormField('content', e.target.value)}
+                  className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 min-h-[160px] resize-y"
+                  placeholder="请输入内容"
+                />
+              </div>
+            </div>
+            <div className="flex items-center justify-end gap-3 p-5 border-t border-gray-100">
+              <button
+                className="px-4 py-2 text-sm text-gray-600 hover:text-gray-800 border border-gray-200 rounded-lg"
+                onClick={() => setShowModal(false)}
+              >
+                取消
+              </button>
+              <button
+                className="px-4 py-2 text-sm text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                disabled={!form.title.trim() || !form.category || !form.content.trim()}
+                onClick={handleSubmit}
+              >
+                {editingId ? '保存' : '添加'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {deleteConfirmId && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center">
+          <div className="absolute inset-0 bg-black/40" onClick={() => setDeleteConfirmId(null)} />
+          <div className="relative bg-white rounded-2xl shadow-xl w-full max-w-sm mx-4 p-6">
+            <h3 className="text-lg font-semibold text-gray-800 mb-2">确认删除</h3>
+            <p className="text-sm text-gray-500 mb-6">确定要删除该知识条目吗？此操作不可撤销。</p>
+            <div className="flex items-center justify-end gap-3">
+              <button className="px-4 py-2 text-sm text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50" onClick={() => setDeleteConfirmId(null)}>取消</button>
+              <button className="px-4 py-2 text-sm text-white bg-red-500 rounded-lg hover:bg-red-600" onClick={() => handleDelete(deleteConfirmId)}>删除</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

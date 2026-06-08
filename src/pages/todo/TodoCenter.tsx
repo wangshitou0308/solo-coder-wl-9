@@ -10,9 +10,9 @@ import {
   CheckCircle2,
   XCircle,
   Forward,
-  Inbox,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import EmptyState from '@/components/ui/EmptyState';
 import { useTodoStore, useBusinessTripStore, useLeaveStore, useSocialInsuranceStore, useAuthStore } from '@/stores';
 import type { TodoItem } from '@/stores/todoStore';
 
@@ -158,10 +158,7 @@ export default function TodoCenter() {
       </div>
 
       {filtered.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-20 text-gray-400">
-          <Inbox className="w-16 h-16 mb-4" />
-          <p className="text-lg">暂无待审批事项</p>
-        </div>
+        <EmptyState title="暂无待审批事项" description="所有审批事项都已处理完毕" />
       ) : (
         <div className="space-y-4">
           {filtered.map((item) => {

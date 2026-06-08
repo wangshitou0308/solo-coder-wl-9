@@ -14,8 +14,9 @@ import {
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { zhCN } from 'date-fns/locale';
-import { useAuthStore, useAnnouncementStore, useTodoStore } from '@/stores';
-import type { Announcement } from '@/types';
+import { useAuthStore, useAnnouncementStore, useTodoStore, useNotificationStore } from '@/stores';
+import type { Announcement, Notification } from '@/types';
+import EmptyState from '@/components/ui/EmptyState';
 
 const QUICK_ACTIONS = [
   { icon: Plane, label: '出差申请', path: '/business-trip/new', gradient: 'from-blue-500 to-blue-600' },
@@ -38,10 +39,13 @@ export default function Home() {
   const navigate = useNavigate();
   const currentUser = useAuthStore((s) => s.currentUser);
   const { items, getUnread, markAsRead } = useAnnouncementStore();
+  const { getUnread: getUnreadNotifications, markAsRead: markNotificationRead } = useNotificationStore();
   const pendingApprovals = useTodoStore((s) => s.pendingApprovals);
 
   const topAnnouncements = items.filter((a) => a.isTop);
   const unreadAnnouncements = currentUser ? getUnread(currentUser.id) : [];
+  const unreadNotifications = currentUser ? getUnreadNotifications(currentUser.id) : [];
+  const totalUnread = unreadAnnouncements.length + unreadNotifications.length;
   const recentAnnouncements = [...items]
     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
     .slice(0, 5);
@@ -68,6 +72,13 @@ export default function Home() {
       markAsRead(currentUser.id, announcementId);
     }
     navigate(`/announcements/${announcementId}`);
+  };
+
+  const handleNotificationClick = (notification: Notification) => {
+    markNotificationRead(notification.id);
+    if (notification.link) {
+      navigate(notification.link);
+    }
   };
 
   return (
@@ -100,19 +111,33 @@ export default function Home() {
         </div>
       )}
 
-      {unreadAnnouncements.length > 0 && (
+      {totalUnread > 0 && (
         <section>
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-lg font-semibold text-gray-800 flex items-center gap-2">
               <MessageSquare className="w-5 h-5 text-blue-500" />
               未读消息
               <span className="text-sm bg-red-500 text-white px-1.5 py-0.5 rounded-full">
-                {unreadAnnouncements.length}
+                {totalUnread}
               </span>
             </h3>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-            {unreadAnnouncements.slice(0, 6).map((announcement) => (
+            {unreadNotifications.slice(0, 6).map((notification) => (
+              <div
+                key={notification.id}
+                className="bg-white rounded-lg p-4 border border-gray-100 hover:shadow-md transition-shadow cursor-pointer flex gap-3"
+                onClick={() => handleNotificationClick(notification)}
+              >
+                <span className="w-2 h-2 rounded-full bg-orange-500 mt-2 shrink-0" />
+                <div className="min-w-0 flex-1">
+                  <p className="font-medium text-gray-800 truncate">{notification.title}</p>
+                  <p className="text-xs text-gray-400 mt-1">{notification.content}</p>
+                </div>
+                <ChevronRight className="w-4 h-4 text-gray-300 shrink-0 mt-1" />
+              </div>
+            ))}
+            {unreadAnnouncements.slice(0, Math.max(0, 6 - unreadNotifications.length)).map((announcement) => (
               <div
                 key={announcement.id}
                 className="bg-white rounded-lg p-4 border border-gray-100 hover:shadow-md transition-shadow cursor-pointer flex gap-3"
@@ -239,7 +264,7 @@ export default function Home() {
             );
           })}
           {recentAnnouncements.length === 0 && (
-            <div className="p-8 text-center text-gray-400">暂无公告</div>
+            <EmptyState title="暂无公告" description="当前没有最新公告" />
           )}
         </div>
       </section>

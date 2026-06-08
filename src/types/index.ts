@@ -209,3 +209,116 @@ export const LEAVE_TYPE_LABELS: Record<LeaveApplication['type'], string> = {
   maternity: '产假',
   overtime: '加班',
 };
+
+export type Permission =
+  | 'view_home'
+  | 'view_announcements'
+  | 'manage_announcements'
+  | 'view_roster'
+  | 'manage_roster'
+  | 'view_business_trip'
+  | 'approve_business_trip'
+  | 'view_social_insurance'
+  | 'manage_social_insurance'
+  | 'view_onboarding'
+  | 'manage_onboarding'
+  | 'view_leave'
+  | 'approve_leave'
+  | 'view_meeting_rooms'
+  | 'view_knowledge_base'
+  | 'manage_knowledge_base'
+  | 'view_todo_center'
+  | 'view_profile';
+
+export const ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
+  employee: [
+    'view_home',
+    'view_announcements',
+    'view_business_trip',
+    'view_leave',
+    'view_meeting_rooms',
+    'view_knowledge_base',
+    'view_profile',
+    'view_social_insurance',
+  ],
+  department_head: [
+    'view_home',
+    'view_announcements',
+    'view_business_trip',
+    'approve_business_trip',
+    'view_leave',
+    'approve_leave',
+    'view_meeting_rooms',
+    'view_knowledge_base',
+    'view_todo_center',
+    'view_profile',
+    'view_social_insurance',
+  ],
+  hr: [
+    'view_home',
+    'view_announcements',
+    'manage_announcements',
+    'view_roster',
+    'manage_roster',
+    'view_business_trip',
+    'approve_business_trip',
+    'view_social_insurance',
+    'manage_social_insurance',
+    'view_onboarding',
+    'manage_onboarding',
+    'view_leave',
+    'approve_leave',
+    'view_meeting_rooms',
+    'view_knowledge_base',
+    'manage_knowledge_base',
+    'view_todo_center',
+    'view_profile',
+  ],
+  finance: [
+    'view_home',
+    'view_announcements',
+    'view_business_trip',
+    'approve_business_trip',
+    'view_social_insurance',
+    'view_leave',
+    'approve_leave',
+    'view_meeting_rooms',
+    'view_knowledge_base',
+    'view_todo_center',
+    'view_profile',
+  ],
+  admin: [
+    'view_home',
+    'view_announcements',
+    'manage_announcements',
+    'view_roster',
+    'manage_roster',
+    'view_business_trip',
+    'approve_business_trip',
+    'view_social_insurance',
+    'manage_social_insurance',
+    'view_onboarding',
+    'manage_onboarding',
+    'view_leave',
+    'approve_leave',
+    'view_meeting_rooms',
+    'view_knowledge_base',
+    'manage_knowledge_base',
+    'view_todo_center',
+    'view_profile',
+  ],
+};
+
+export const ROUTE_PERMISSION_MAP: Record<string, Permission> = {
+  '/': 'view_home',
+  '/announcements': 'view_announcements',
+  '/roster': 'view_roster',
+  '/business-trip': 'view_business_trip',
+  '/social-insurance': 'view_social_insurance',
+  '/onboarding': 'view_onboarding',
+  '/leave': 'view_leave',
+  '/meeting-rooms': 'view_meeting_rooms',
+  '/knowledge-base': 'view_knowledge_base',
+  '/todo-center': 'view_todo_center',
+  '/profile': 'view_profile',
+};

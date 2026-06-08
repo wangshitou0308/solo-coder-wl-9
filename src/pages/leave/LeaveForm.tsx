@@ -78,10 +78,12 @@ export default function LeaveForm() {
       endDate &&
       currentUser
     ) {
-      const days = Math.ceil(
-        (new Date(endDate).getTime() - new Date(startDate).getTime()) /
-          (1000 * 60 * 60 * 24)
-      ) + 1;
+      const days = isHalfDay
+        ? 0.5
+        : Math.ceil(
+            (new Date(endDate).getTime() - new Date(startDate).getTime()) /
+              (1000 * 60 * 60 * 24)
+          ) + 1;
       if (days > remainingAnnual) {
         newErrors.annual = `年假余额不足，剩余 ${remainingAnnual} 天，申请 ${days} 天`;
       }
@@ -254,6 +256,9 @@ export default function LeaveForm() {
             <label htmlFor="halfDay" className="text-sm text-gray-700">
               仅请半天假
             </label>
+            {isHalfDay && selectedType === 'annual' && (
+              <span className="text-xs text-blue-500">半天假按0.5天扣减</span>
+            )}
           </div>
 
           <div>

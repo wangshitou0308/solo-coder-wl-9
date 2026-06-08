@@ -1,4 +1,4 @@
-import type { MeetingRoom, Asset } from '@/types';
+import type { MeetingRoom } from '@/types';
 
 export const meetingRooms: MeetingRoom[] = [
   {
@@ -83,42 +83,5 @@ export const meetingRooms: MeetingRoom[] = [
     equipment: ['电视屏幕'],
     location: '2楼北区',
     reservations: [],
-  },
-];
-
-export const assets: Asset[] = [
-  {
-    id: 'asset001',
-    name: '便携投影仪A',
-    type: '投影仪',
-    status: 'available',
-  },
-  {
-    id: 'asset002',
-    name: '便携投影仪B',
-    type: '投影仪',
-    status: 'borrowed',
-    borrower: '黄强',
-    borrowDate: '2026-06-08T10:00:00Z',
-  },
-  {
-    id: 'asset003',
-    name: '笔记本电脑1号',
-    type: '电脑',
-    status: 'available',
-  },
-  {
-    id: 'asset004',
-    name: '翻页笔',
-    type: '配件',
-    status: 'available',
-  },
-  {
-    id: 'asset005',
-    name: '直播摄像头',
-    type: '摄像头',
-    status: 'borrowed',
-    borrower: '林小红',
-    borrowDate: '2026-06-07T14:00:00Z',
   },
 ];

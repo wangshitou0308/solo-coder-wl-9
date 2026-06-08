@@ -14,9 +14,9 @@ import {
   Shield,
   Eye,
   CheckCheck,
-  Inbox,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import EmptyState from '@/components/ui/EmptyState';
 import {
   useAuthStore,
   useEmployeeStore,
@@ -121,6 +121,7 @@ export default function Profile() {
   const employees = useEmployeeStore((s) => s.employees);
   const trips = useBusinessTripStore((s) => s.trips);
   const leaves = useLeaveStore((s) => s.applications);
+  const calculateRemainingAnnualLeave = useLeaveStore((s) => s.calculateRemainingAnnualLeave);
   const socialApps = useSocialInsuranceStore((s) => s.applications);
   const notifications = useNotificationStore((s) => s.notifications);
   const markAsRead = useNotificationStore((s) => s.markAsRead);
@@ -294,6 +295,11 @@ export default function Profile() {
 
       {activeTab === 'applications' && (
         <div>
+          <div className="mb-4 rounded-lg border border-blue-100 bg-blue-50 p-3">
+            <p className="text-sm text-blue-800">
+              年假余额：<span className="font-semibold">{currentUser ? calculateRemainingAnnualLeave(currentUser.id) : 10}</span> 天 / 共 10 天
+            </p>
+          </div>
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-semibold text-gray-900">我的申请</h2>
             <button
@@ -305,10 +311,7 @@ export default function Profile() {
           </div>
 
           {sortedApplications.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-20 text-gray-400">
-              <Inbox className="w-16 h-16 mb-4" />
-              <p className="text-lg">暂无申请记录</p>
-            </div>
+            <EmptyState title="暂无申请记录" description="您还没有提交过任何申请" />
           ) : (
             <div className="space-y-3">
               {sortedApplications.map((item) => {
@@ -359,10 +362,7 @@ export default function Profile() {
           </div>
 
           {myNotifications.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-20 text-gray-400">
-              <Inbox className="w-16 h-16 mb-4" />
-              <p className="text-lg">暂无消息通知</p>
-            </div>
+            <EmptyState title="暂无消息通知" description="暂无新的通知消息" />
           ) : (
             <div className="space-y-3">
               {myNotifications.map((n) => (

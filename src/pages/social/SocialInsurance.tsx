@@ -13,6 +13,7 @@ import {
   FileText,
   X,
 } from 'lucide-react';
+import EmptyState from '@/components/ui/EmptyState';
 
 const TYPE_LABELS: Record<SocialInsuranceApplication['type'], string> = {
   base_adjustment: '基数调整',
@@ -165,7 +166,7 @@ export default function SocialInsurance() {
       {activeTab === 'my' && (
         <div className="space-y-3">
           {myApps.length === 0 ? (
-            <div className="py-12 text-center text-gray-400">暂无申请记录</div>
+            <EmptyState title="暂无申请记录" description="您还没有提交过社保申请" />
           ) : (
             myApps.map((app) => {
               const sc = STATUS_CONFIG[app.status];
@@ -200,7 +201,7 @@ export default function SocialInsurance() {
       {activeTab === 'pending' && (
         <div className="space-y-3">
           {pendingApps.length === 0 ? (
-            <div className="py-12 text-center text-gray-400">暂无待审核申请</div>
+            <EmptyState title="暂无待审核申请" description="所有社保申请都已处理" />
           ) : (
             pendingApps.map((app) => (
               <div key={app.id} className="p-4 bg-white border border-gray-200 rounded-lg">
@@ -285,8 +286,8 @@ export default function SocialInsurance() {
             <tbody>
               {personalRecords.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-8 text-center text-gray-400">
-                    暂无缴纳记录
+                  <td colSpan={7}>
+                    <EmptyState title="暂无缴纳记录" description="暂未查询到社保缴纳记录" />
                   </td>
                 </tr>
               ) : (
@@ -325,8 +326,8 @@ export default function SocialInsurance() {
             <tbody>
               {summaryRows.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-4 py-8 text-center text-gray-400">
-                    暂无汇总数据
+                  <td colSpan={8}>
+                    <EmptyState title="暂无汇总数据" description="暂未查询到缴费汇总数据" />
                   </td>
                 </tr>
               ) : (

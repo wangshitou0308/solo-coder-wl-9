@@ -2,17 +2,20 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useOnboardingStore, useAuthStore } from '@/stores';
 import type { OnboardingTask } from '@/types';
-import { UserPlus, CheckCircle2, Clock, X, Briefcase, Building2, Calendar } from 'lucide-react';
+import { UserPlus, CheckCircle2, Clock, X, Briefcase, Building2, Calendar, Trash2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { zhCN } from 'date-fns/locale';
+import EmptyState from '@/components/ui/EmptyState';
 
 export default function OnboardingList() {
   const navigate = useNavigate();
-  const { tasks, addTask } = useOnboardingStore();
-  const { currentUser } = useAuthStore();
+  const { tasks, addTask, deleteTask } = useOnboardingStore();
+  const { currentUser, hasPermission } = useAuthStore();
   const [showModal, setShowModal] = useState(false);
   const [form, setForm] = useState({ name: '', department: '', position: '', startDate: '' });
+  const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
 
+  const canManage = hasPermission('manage_onboarding');
   const isHR = currentUser?.role === 'hr' || currentUser?.role === 'admin';
 
   const getProgress = (task: OnboardingTask) => {
@@ -44,6 +47,11 @@ export default function OnboardingList() {
     setShowModal(false);
   };
 
+  const handleDelete = (id: string) => {
+    deleteTask(id);
+    setDeleteConfirmId(null);
+  };
+
   return (
     <div className="p-6 space-y-6">
       <div className="flex items-center justify-between">
@@ -63,6 +71,11 @@ export default function OnboardingList() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {tasks.length === 0 && (
+          <div className="sm:col-span-2 lg:col-span-3">
+            <EmptyState title="暂无入职任务" description="当前没有进行中的入职流程" />
+          </div>
+        )}
         {tasks.map((task) => {
           const progress = getProgress(task);
           return (
@@ -83,25 +96,39 @@ export default function OnboardingList() {
                     <span>{task.position}</span>
                   </div>
                 </div>
-                <span
-                  className={`inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded-full ${
-                    task.status === 'completed'
-                      ? 'bg-green-100 text-green-800'
-                      : 'bg-blue-100 text-blue-800'
-                  }`}
-                >
-                  {task.status === 'completed' ? (
-                    <>
-                      <CheckCircle2 className="w-3 h-3" />
-                      已完成
-                    </>
-                  ) : (
-                    <>
-                      <Clock className="w-3 h-3" />
-                    进行中
-                  </>
-                )}
-              </span>
+                <div className="flex items-center gap-1">
+                  <span
+                    className={`inline-flex items-center gap-1 px-2 py-0.5 text-xs font-medium rounded-full ${
+                      task.status === 'completed'
+                        ? 'bg-green-100 text-green-800'
+                        : 'bg-blue-100 text-blue-800'
+                    }`}
+                  >
+                    {task.status === 'completed' ? (
+                      <>
+                        <CheckCircle2 className="w-3 h-3" />
+                        已完成
+                      </>
+                    ) : (
+                      <>
+                        <Clock className="w-3 h-3" />
+                      进行中
+                      </>
+                    )}
+                  </span>
+                  {canManage && (
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setDeleteConfirmId(task.id);
+                      }}
+                      className="p-1 text-red-400 hover:text-red-600 hover:bg-red-50 rounded"
+                      title="删除"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
               </div>
 
               <div className="flex items-center gap-1 mt-2 text-xs text-gray-400">
@@ -195,6 +222,20 @@ export default function OnboardingList() {
                   确认创建
                 </button>
               </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {deleteConfirmId && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center">
+          <div className="absolute inset-0 bg-black/40" onClick={() => setDeleteConfirmId(null)} />
+          <div className="relative bg-white rounded-2xl shadow-xl w-full max-w-sm mx-4 p-6">
+            <h3 className="text-lg font-semibold text-gray-800 mb-2">确认删除</h3>
+            <p className="text-sm text-gray-500 mb-6">确定要删除该入职任务吗？此操作不可撤销。</p>
+            <div className="flex items-center justify-end gap-3">
+              <button className="px-4 py-2 text-sm text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50" onClick={() => setDeleteConfirmId(null)}>取消</button>
+              <button className="px-4 py-2 text-sm text-white bg-red-500 rounded-lg hover:bg-red-600" onClick={() => handleDelete(deleteConfirmId)}>删除</button>
             </div>
           </div>
         </div>

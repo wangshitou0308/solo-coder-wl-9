@@ -42,7 +42,7 @@ const RESERVATION_COLORS = [
 ];
 
 export default function MeetingRoomPage() {
-  const { rooms, assets, addReservation, checkConflict, borrowAsset, returnAsset } =
+  const { rooms, assets, addReservation, cancelReservation, checkConflict, borrowAsset, returnAsset } =
     useMeetingRoomStore();
   const { currentUser } = useAuthStore();
 
@@ -239,6 +239,17 @@ export default function MeetingRoomPage() {
                             <span className="ml-auto text-xs text-gray-400 shrink-0">
                               {reservation.startTime}-{reservation.endTime} {reservation.userName}
                             </span>
+                            {currentUser && reservation.userId === currentUser.id && (
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  cancelReservation(selectedRoom!.id, reservation.id);
+                                }}
+                                className="shrink-0 text-xs text-red-500 hover:text-red-700 ml-1"
+                              >
+                                取消预约
+                              </button>
+                            )}
                           </div>
                         ) : (
                           <span className="text-xs text-gray-300">空闲 — 点击预约</span>

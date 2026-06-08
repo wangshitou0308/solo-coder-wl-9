@@ -25,11 +25,11 @@ export const useTodoStore = create<TodoState>()(() => ({
     const todos: TodoItem[] = [];
 
     const businessTrips = useBusinessTripStore.getState().trips.filter(
-      (trip) =>
-        trip.status === 'pending' &&
-        trip.approvalChain.some(
-          (node) => node.userId === currentUser.id && node.status === 'pending'
-        )
+      (trip) => {
+        if (trip.status !== 'pending') return false;
+        const firstPending = trip.approvalChain.find((n) => n.status === 'pending');
+        return firstPending?.userId === currentUser.id;
+      }
     );
     for (const trip of businessTrips) {
       todos.push({
@@ -43,11 +43,11 @@ export const useTodoStore = create<TodoState>()(() => ({
     }
 
     const leaveApps = useLeaveStore.getState().applications.filter(
-      (app) =>
-        app.status === 'pending' &&
-        app.approvalChain.some(
-          (node) => node.userId === currentUser.id && node.status === 'pending'
-        )
+      (app) => {
+        if (app.status !== 'pending') return false;
+        const firstPending = app.approvalChain.find((n) => n.status === 'pending');
+        return firstPending?.userId === currentUser.id;
+      }
     );
     for (const app of leaveApps) {
       todos.push({
