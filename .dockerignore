@@ -1,0 +1,14 @@
+.docker
+.git
+.trae
+node_modules
+src
+*.md
+eslint.config.js
+tsconfig.json
+vite.config.ts
+tailwind.config.js
+postcss.config.js
+docker-run.sh
+docker-run.bat
+.gitignore

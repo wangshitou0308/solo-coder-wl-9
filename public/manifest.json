@@ -1,0 +1,16 @@
+{
+  "name": "企业行政管理与员工自助服务平台",
+  "short_name": "企业行政平台",
+  "description": "企业行政管理与员工自助服务平台 - 信息公示、花名册、出差申请、社保公积金、入职管理、请假加班、会议室预订、知识库",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#1E40AF",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
